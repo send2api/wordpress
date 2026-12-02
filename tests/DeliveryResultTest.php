@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Send2Api\GravityForms\Tests;
+namespace Send2Api\Tests;
 
 use PHPUnit\Framework\TestCase;
-use Send2Api\GravityForms\DeliveryResult;
+use Send2Api\DeliveryResult;
 use Send2Api\GravityForms\RetryPolicy;
 
 final class DeliveryResultTest extends TestCase

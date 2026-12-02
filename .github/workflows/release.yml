@@ -7,7 +7,7 @@ on:
     branches:
       - main
     paths:
-      - 'send2api-for-gravity-forms.php'
+      - 'send2api.php'
       - '.github/workflows/release.yml'
 
 permissions:
@@ -26,7 +26,7 @@ jobs:
       - name: Resolve version
         id: version
         run: |
-          header="$(php -r 'preg_match("/^ \* Version:\\s*(\\S+)/m", file_get_contents("send2api-for-gravity-forms.php"), $m); echo $m[1] ?? "";')"
+          header="$(php -r 'preg_match("/^ \* Version:\\s*(\\S+)/m", file_get_contents("send2api.php"), $m); echo $m[1] ?? "";')"
           if [ -z "$header" ]; then
             echo "Version header missing"
             exit 1
@@ -65,10 +65,10 @@ jobs:
             found { print }
           ' CHANGELOG.md | sed '/./,$!d' > "$notes"
           if [ ! -s "$notes" ]; then
-            echo "Upload send2api-for-gravity-forms.zip under Plugins, Add New, Upload Plugin." > "$notes"
+            echo "Upload send2api.zip under Plugins, Add New, Upload Plugin." > "$notes"
           fi
           gh release create "v${version}" \
-            dist/send2api-for-gravity-forms.zip \
+            dist/send2api.zip \
             --target "${{ github.sha }}" \
             --title "${version}" \
             --notes-file "$notes"

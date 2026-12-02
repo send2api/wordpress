@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Send2Api\GravityForms;
 
+use Send2Api\DeliveryResult;
+
 if (!defined('ABSPATH')) {
     exit;
 }

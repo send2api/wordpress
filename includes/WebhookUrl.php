@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Send2Api\GravityForms;
+namespace Send2Api;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -48,7 +48,7 @@ final class WebhookUrl
             return $hosts;
         }
 
-        $filtered = apply_filters('send2api_gf_webhook_hosts', $hosts);
+        $filtered = apply_filters('send2api_webhook_hosts', $hosts);
         $clean = self::normalizeHosts(is_array($filtered) ? $filtered : []);
 
         return $clean === [] ? $hosts : $clean;

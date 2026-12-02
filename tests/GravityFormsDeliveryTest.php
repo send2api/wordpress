@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Send2Api\GravityForms\Tests;
+namespace Send2Api\Tests;
 
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 use Send2Api\GravityForms\Addon;
 use Send2Api\GravityForms\Dispatcher;
-use Send2Api\GravityForms\RequestSignature;
+use Send2Api\RequestSignature;
 
 final class DeliveryGuardsTest extends TestCase
 {
@@ -122,44 +122,15 @@ final class DeliveryGuardsTest extends TestCase
         $this->assertArrayNotHasKey('replaceSigningSecret', $GLOBALS['s2a_feeds'][7]['meta']);
     }
 
-    public function test_a_new_feed_has_no_legacy_secret_field(): void
+    public function test_the_secret_field_says_where_to_get_it(): void
     {
         $fields = Addon::get_instance()->feed_settings_fields()[0]['fields'];
 
-        $this->assertNull($this->fieldNamed($fields, 'webhookSecret'));
-        $this->assertNull($this->fieldNamed($fields, 'legacySecretNotice'));
         $secret = $this->fieldNamed($fields, 'signingSecret');
         $this->assertSame(
-            'In Send2Api, open your webhook, set Only accept requests from to Gravity Forms (Send2Api add-on) and click Generate a secret. Paste it here.',
+            'In Send2Api, open your webhook, set Only accept requests from to WordPress (Send2Api plugin) and click Generate a secret. Paste it here.',
             $secret['description']
         );
-    }
-
-    public function test_an_old_secret_is_sent_until_signing_is_turned_on(): void
-    {
-        $addon = $this->saveFeed();
-        $GLOBALS['s2a_feeds'][7]['meta']['webhookSecret'] = 's2a1:' . \GFCommon::openssl_encrypt('correct-horse-battery');
-        $GLOBALS['s2a_current_feed'] = $GLOBALS['s2a_feeds'][7];
-        $fields = $addon->feed_settings_fields()[0]['fields'];
-        $notice = $this->fieldNamed($fields, 'legacySecretNotice');
-
-        $this->assertNotNull($notice);
-        $this->assertStringNotContainsString('correct-horse-battery', $notice['html']);
-        $this->assertNull($this->fieldNamed($fields, 'webhookSecret'));
-
-        $addon->process_feed($GLOBALS['s2a_feeds'][7], $GLOBALS['s2a_entry'], $GLOBALS['s2a_form']);
-
-        $this->assertSame('correct-horse-battery', $GLOBALS['s2a_posts'][0]['headers']['X-Webhook-Secret']);
-        $this->assertArrayNotHasKey('X-Send2Api-Signature', $GLOBALS['s2a_posts'][0]['headers']);
-
-        $GLOBALS['s2a_posts'] = [];
-        $GLOBALS['s2a_meta'] = [];
-        $GLOBALS['s2a_feeds'][7]['meta']['signRequests'] = '1';
-        $GLOBALS['s2a_feeds'][7]['meta']['signingSecret'] = 's2a1:' . \GFCommon::openssl_encrypt(self::SECRET);
-        $addon->process_feed($GLOBALS['s2a_feeds'][7], $GLOBALS['s2a_entry'], $GLOBALS['s2a_form']);
-
-        $this->assertArrayNotHasKey('X-Webhook-Secret', $GLOBALS['s2a_posts'][0]['headers']);
-        $this->assertArrayHasKey('X-Send2Api-Signature', $GLOBALS['s2a_posts'][0]['headers']);
     }
 
     public function test_a_rejected_signature_is_explained_without_the_secret(): void

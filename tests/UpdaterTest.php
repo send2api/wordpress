@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Send2Api\GravityForms\Tests;
+namespace Send2Api\Tests;
 
 use PHPUnit\Framework\TestCase;
-use Send2Api\GravityForms\Updater;
+use Send2Api\Updater;
 use YahnisElsts\PluginUpdateChecker\v5p7\Vcs\Api;
 use YahnisElsts\PluginUpdateChecker\v5p7\Vcs\GitHubApi;
 
@@ -54,9 +54,9 @@ final class UpdaterTest extends TestCase
     public function test_a_release_asset_is_the_download(): void
     {
         $GLOBALS['s2a_release_assets'] = [[
-            'name' => 'send2api-for-gravity-forms.zip',
-            'browser_download_url' => 'https://github.com/jeffreyvr/send2api-for-gravity-forms/releases/download/v1.0.0/send2api-for-gravity-forms.zip',
-            'url' => 'https://api.github.com/repos/jeffreyvr/send2api-for-gravity-forms/releases/assets/9',
+            'name' => 'send2api.zip',
+            'browser_download_url' => 'https://github.com/send2api/wordpress/releases/download/v1.0.0/send2api.zip',
+            'url' => 'https://api.github.com/repos/send2api/wordpress/releases/assets/9',
             'download_count' => 1,
         ]];
 
@@ -64,7 +64,7 @@ final class UpdaterTest extends TestCase
 
         $this->assertNotNull($reference);
         $this->assertSame(
-            'https://github.com/jeffreyvr/send2api-for-gravity-forms/releases/download/v1.0.0/send2api-for-gravity-forms.zip',
+            'https://github.com/send2api/wordpress/releases/download/v1.0.0/send2api.zip',
             $reference->downloadUrl
         );
     }
@@ -81,14 +81,14 @@ final class UpdaterTest extends TestCase
                 'draft' => false,
                 'prerelease' => false,
                 'created_at' => '2026-11-01T00:00:00Z',
-                'zipball_url' => 'https://api.github.com/repos/jeffreyvr/send2api-for-gravity-forms/zipball/v2.0.0',
+                'zipball_url' => 'https://api.github.com/repos/send2api/wordpress/zipball/v2.0.0',
                 'body' => '',
                 'assets' => $GLOBALS['s2a_release_assets'],
             ])];
         };
 
-        $api = new GitHubApi('https://github.com/jeffreyvr/send2api-for-gravity-forms/');
-        $api->enableReleaseAssets('#^send2api-for-gravity-forms\\.zip$#', Api::REQUIRE_RELEASE_ASSETS);
+        $api = new GitHubApi('https://github.com/send2api/wordpress/');
+        $api->enableReleaseAssets('#^send2api\\.zip$#', Api::REQUIRE_RELEASE_ASSETS);
         $api->setStrategyFilterName(Updater::STRATEGY_FILTER);
         add_filter(Updater::STRATEGY_FILTER, [Updater::class, 'releaseAssetsOnly']);
 

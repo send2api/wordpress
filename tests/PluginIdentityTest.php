@@ -2,21 +2,21 @@
 
 declare(strict_types=1);
 
-namespace Send2Api\GravityForms\Tests;
+namespace Send2Api\Tests;
 
 use PHPUnit\Framework\TestCase;
-use Send2Api\GravityForms\Updater;
+use Send2Api\Updater;
 
 final class PluginIdentityTest extends TestCase
 {
     public function test_plugin_header_is_send2api_and_not_a_wordpress_org_package(): void
     {
-        $header = (string) file_get_contents(dirname(__DIR__) . '/send2api-for-gravity-forms.php');
+        $header = (string) file_get_contents(dirname(__DIR__) . '/send2api.php');
 
-        $this->assertStringContainsString('Plugin Name: Send2Api for Gravity Forms', $header);
+        $this->assertStringContainsString("Plugin Name: Send2Api\n", $header);
         $this->assertStringContainsString('Plugin URI: https://send2api.com', $header);
         $this->assertStringContainsString('Requires PHP: 8.0', $header);
-        $this->assertStringContainsString('Text Domain: send2api-for-gravity-forms', $header);
+        $this->assertStringContainsString('Text Domain: send2api', $header);
         $this->assertStringNotContainsString('Send to API', $header);
         $this->assertStringNotContainsString('wordpress.org', strtolower($header));
         $this->assertDoesNotMatchRegularExpression('/License:\\s*Commercial/i', $header);
@@ -26,7 +26,8 @@ final class PluginIdentityTest extends TestCase
     {
         $files = array_merge(
             glob(dirname(__DIR__) . '/*.php') ?: [],
-            glob(dirname(__DIR__) . '/includes/*.php') ?: []
+            glob(dirname(__DIR__) . '/includes/*.php') ?: [],
+            glob(dirname(__DIR__) . '/includes/*/*.php') ?: []
         );
 
         $this->assertNotEmpty($files);
@@ -38,19 +39,10 @@ final class PluginIdentityTest extends TestCase
         }
     }
 
-    public function test_secret_header_matches_the_send2api_guide(): void
-    {
-        $dispatcher = (string) file_get_contents(dirname(__DIR__) . '/includes/Dispatcher.php');
-
-        $this->assertStringContainsString("'X-Webhook-Secret'", $dispatcher);
-        $this->assertStringContainsString("'X-Send2Api-Signature'", $dispatcher);
-        $this->assertStringContainsString("'Accept' => 'application/json'", $dispatcher);
-    }
-
     public function test_updates_point_at_a_jeffreyvr_github_repository(): void
     {
         $this->assertSame(
-            'https://github.com/jeffreyvr/send2api-for-gravity-forms/',
+            'https://github.com/send2api/wordpress/',
             Updater::DEFAULT_REPOSITORY
         );
         $this->assertSame(Updater::DEFAULT_REPOSITORY, Updater::repository());

@@ -1,6 +1,6 @@
 {
-    "name": "send2api/gravity-forms",
-    "description": "Send Gravity Forms entries to a Send2Api webhook.",
+    "name": "send2api/wordpress",
+    "description": "Send WordPress form entries to a Send2Api webhook.",
     "type": "wordpress-plugin",
     "license": "GPL-2.0-or-later",
     "require": {
@@ -12,7 +12,7 @@
     },
     "autoload": {
         "psr-4": {
-            "Send2Api\\GravityForms\\": "includes/"
+            "Send2Api\\": "includes/"
         }
     },
     "config": {

@@ -4,23 +4,25 @@ declare(strict_types=1);
 
 namespace Send2Api\GravityForms;
 
+use Send2Api\WebhookUrl;
+
 if (!defined('ABSPATH')) {
     exit;
 }
 
 class Addon extends \GFFeedAddOn
 {
-    protected $_version = SEND2API_GF_VERSION;
+    protected $_version = SEND2API_VERSION;
 
     protected $_min_gravityforms_version = '2.5';
 
-    protected $_slug = 'send2api-gf';
+    protected $_slug = 'send2api';
 
-    protected $_path = 'send2api-for-gravity-forms/send2api-for-gravity-forms.php';
+    protected $_path = 'send2api/send2api.php';
 
-    protected $_full_path = SEND2API_GF_FILE;
+    protected $_full_path = SEND2API_FILE;
 
-    protected $_title = 'Send2Api for Gravity Forms';
+    protected $_title = 'Send2Api';
 
     protected $_short_title = 'Send2Api';
 
@@ -28,11 +30,11 @@ class Addon extends \GFFeedAddOn
 
     public function __construct()
     {
-        $this->_path = plugin_basename(SEND2API_GF_FILE);
-        $this->_full_path = SEND2API_GF_FILE;
-        $this->_version = SEND2API_GF_VERSION;
-        $this->_title = __('Send2Api for Gravity Forms', 'send2api-for-gravity-forms');
-        $this->_short_title = __('Send2Api', 'send2api-for-gravity-forms');
+        $this->_path = plugin_basename(SEND2API_FILE);
+        $this->_full_path = SEND2API_FILE;
+        $this->_version = SEND2API_VERSION;
+        $this->_title = __('Send2Api', 'send2api');
+        $this->_short_title = __('Send2Api', 'send2api');
 
         parent::__construct();
     }
@@ -53,7 +55,7 @@ class Addon extends \GFFeedAddOn
         add_action('admin_print_styles', [$this, 'print_menu_icon_css'], 99);
 
         $this->add_delayed_payment_support([
-            'option_label' => esc_html__('Send the entry to Send2Api only after payment is received.', 'send2api-for-gravity-forms'),
+            'option_label' => esc_html__('Send the entry to Send2Api only after payment is received.', 'send2api'),
         ]);
     }
 
@@ -83,7 +85,7 @@ class Addon extends \GFFeedAddOn
     {
         return [
             [
-                'title' => esc_html__('Send2Api feed', 'send2api-for-gravity-forms'),
+                'title' => esc_html__('Send2Api feed', 'send2api'),
                 'fields' => [
                     [
                         'name' => 'intro',
@@ -92,57 +94,56 @@ class Addon extends \GFFeedAddOn
                     ],
                     [
                         'name' => 'feedName',
-                        'label' => esc_html__('Name', 'send2api-for-gravity-forms'),
+                        'label' => esc_html__('Name', 'send2api'),
                         'type' => 'text',
                         'required' => true,
                         'class' => 'medium',
-                        'tooltip' => esc_html__('Shown in the feed list. Send2Api does not see this name.', 'send2api-for-gravity-forms'),
+                        'tooltip' => esc_html__('Shown in the feed list. Send2Api does not see this name.', 'send2api'),
                     ],
                     [
                         'name' => 'webhookUrl',
-                        'label' => esc_html__('Webhook URL', 'send2api-for-gravity-forms'),
+                        'label' => esc_html__('Webhook URL', 'send2api'),
                         'type' => 'text',
                         'required' => true,
                         'class' => 'large',
-                        'tooltip' => esc_html__('Copy this from the top of the webhook in Send2Api. It looks like https://hooks.send2api.com/h/...', 'send2api-for-gravity-forms'),
+                        'tooltip' => esc_html__('Copy this from the top of the webhook in Send2Api. It looks like https://hooks.send2api.com/h/...', 'send2api'),
                         'validation_callback' => [$this, 'validate_webhook_url'],
                     ],
                     [
                         'name' => 'signRequests',
-                        'label' => esc_html__('Sign requests', 'send2api-for-gravity-forms'),
+                        'label' => esc_html__('Sign requests', 'send2api'),
                         'type' => 'toggle',
                         'default_value' => '0',
                     ],
                     ...$this->signing_secret_fields(),
-                    ...$this->legacy_secret_notice(),
                     [
                         'name' => 'bodyType',
-                        'label' => esc_html__('What to send', 'send2api-for-gravity-forms'),
+                        'label' => esc_html__('What to send', 'send2api'),
                         'type' => 'radio',
                         'default_value' => 'named',
                         'choices' => [
                             [
-                                'label' => esc_html__('Named fields. You choose names such as email. In Send2Api, use {{ input.body.email }}.', 'send2api-for-gravity-forms'),
+                                'label' => esc_html__('Named fields. You choose names such as email. In Send2Api, use {{ input.body.email }}.', 'send2api'),
                                 'value' => 'named',
                             ],
                             [
-                                'label' => esc_html__('Full entry, by field ID. Includes the entry id, date, and source URL. In Send2Api, field 1.3 is read with bracket notation.', 'send2api-for-gravity-forms'),
+                                'label' => esc_html__('Full entry, by field ID. Includes the entry id, date, and source URL. In Send2Api, field 1.3 is read with bracket notation.', 'send2api'),
                                 'value' => 'entry',
                             ],
                         ],
                     ],
                     [
                         'name' => 'fieldMap',
-                        'label' => esc_html__('Fields', 'send2api-for-gravity-forms'),
+                        'label' => esc_html__('Fields', 'send2api'),
                         'type' => 'generic_map',
                         'key_field' => [
-                            'title' => esc_html__('Name in Send2Api', 'send2api-for-gravity-forms'),
+                            'title' => esc_html__('Name in Send2Api', 'send2api'),
                             'placeholder' => 'email',
                         ],
                         'value_field' => [
-                            'title' => esc_html__('Form field', 'send2api-for-gravity-forms'),
+                            'title' => esc_html__('Form field', 'send2api'),
                         ],
-                        'tooltip' => esc_html__('Use a name like email or first_name. Send2Api reads it as input.body.email.', 'send2api-for-gravity-forms'),
+                        'tooltip' => esc_html__('Use a name like email or first_name. Send2Api reads it as input.body.email.', 'send2api'),
                         'dependency' => [
                             'field' => 'bodyType',
                             'values' => ['named'],
@@ -152,9 +153,9 @@ class Addon extends \GFFeedAddOn
                     [
                         'name' => 'feedCondition',
                         'type' => 'feed_condition',
-                        'label' => esc_html__('Condition', 'send2api-for-gravity-forms'),
-                        'checkbox_label' => esc_html__('Enable condition', 'send2api-for-gravity-forms'),
-                        'instructions' => esc_html__('Send this entry to Send2Api only when the condition matches.', 'send2api-for-gravity-forms'),
+                        'label' => esc_html__('Condition', 'send2api'),
+                        'checkbox_label' => esc_html__('Enable condition', 'send2api'),
+                        'instructions' => esc_html__('Send this entry to Send2Api only when the condition matches.', 'send2api'),
                     ],
                 ],
             ],
@@ -164,8 +165,8 @@ class Addon extends \GFFeedAddOn
     public function feed_list_columns(): array
     {
         return [
-            'feedName' => esc_html__('Name', 'send2api-for-gravity-forms'),
-            'webhookUrl' => esc_html__('Send2Api webhook', 'send2api-for-gravity-forms'),
+            'feedName' => esc_html__('Name', 'send2api'),
+            'webhookUrl' => esc_html__('Send2Api webhook', 'send2api'),
         ];
     }
 
@@ -184,7 +185,7 @@ class Addon extends \GFFeedAddOn
 
         if (WebhookUrl::canonical($value, WebhookUrl::allowedHosts()) === null) {
             $field->set_error(
-                esc_html__('Paste the webhook URL from Send2Api. It looks like https://hooks.send2api.com/h/...', 'send2api-for-gravity-forms')
+                esc_html__('Paste the webhook URL from Send2Api. It looks like https://hooks.send2api.com/h/...', 'send2api')
             );
         }
     }
@@ -205,7 +206,7 @@ class Addon extends \GFFeedAddOn
         $length = strlen($posted);
         if ($length < 8 || $length > 200 || preg_match('/[[:cntrl:]]/', $posted) === 1) {
             $field->set_error(
-                esc_html__('Paste the secret Send2Api generated for this webhook.', 'send2api-for-gravity-forms')
+                esc_html__('Paste the secret Send2Api generated for this webhook.', 'send2api')
             );
         }
     }
@@ -237,12 +238,12 @@ class Addon extends \GFFeedAddOn
 
             if (!Payload::isFieldKey($key)) {
                 $label = str_replace('%', '%%', $key === ''
-                    ? __('(empty)', 'send2api-for-gravity-forms')
+                    ? __('(empty)', 'send2api')
                     : $key);
                 $field->set_error(
                     sprintf(
                         /* translators: %s: rejected field name */
-                        __('%s needs to be a name like email or first_name. Names cannot start with a number or contain a dot.', 'send2api-for-gravity-forms'),
+                        __('%s needs to be a name like email or first_name. Names cannot start with a number or contain a dot.', 'send2api'),
                         $label
                     )
                 );
@@ -254,7 +255,7 @@ class Addon extends \GFFeedAddOn
                 $field->set_error(
                     sprintf(
                         /* translators: %s: field name in the Send2Api payload */
-                        esc_html__('Choose a form field for %s.', 'send2api-for-gravity-forms'),
+                        esc_html__('Choose a form field for %s.', 'send2api'),
                         str_replace('%', '%%', $key)
                     )
                 );
@@ -266,7 +267,7 @@ class Addon extends \GFFeedAddOn
                 $field->set_error(
                     sprintf(
                         /* translators: %s: duplicated field name */
-                        esc_html__('The name %s is used more than once.', 'send2api-for-gravity-forms'),
+                        esc_html__('The name %s is used more than once.', 'send2api'),
                         str_replace('%', '%%', $key)
                     )
                 );
@@ -278,20 +279,13 @@ class Addon extends \GFFeedAddOn
         }
 
         if ($seen === []) {
-            $field->set_error(esc_html__('Add at least one field to send.', 'send2api-for-gravity-forms'));
+            $field->set_error(esc_html__('Add at least one field to send.', 'send2api'));
         }
     }
 
     public function save_feed_settings($feed_id, $form_id, $settings)
     {
-        unset($settings['replaceSigningSecret'], $settings['signingSecretSaved'], $settings['legacySecretNotice']);
-
-        $legacy = $this->stored_setting($feed_id, 'webhookSecret');
-        if ($legacy !== null) {
-            $settings['webhookSecret'] = $legacy;
-        } else {
-            unset($settings['webhookSecret']);
-        }
+        unset($settings['replaceSigningSecret'], $settings['signingSecretSaved']);
 
         $posted = isset($settings['signingSecret']) && is_string($settings['signingSecret'])
             ? trim($settings['signingSecret'])
@@ -322,7 +316,6 @@ class Addon extends \GFFeedAddOn
 
         if (isset($feed['meta']) && is_array($feed['meta'])) {
             $feed['meta']['signingSecret'] = '';
-            unset($feed['meta']['webhookSecret']);
         }
 
         return $feed;
@@ -353,11 +346,6 @@ class Addon extends \GFFeedAddOn
     public function signing_secret(array $feed): ?string
     {
         return $this->readable_secret($feed, 'signingSecret');
-    }
-
-    public function webhook_secret(array $feed): ?string
-    {
-        return $this->readable_secret($feed, 'webhookSecret');
     }
 
     public function mapped_fields(array $feed, array $entry, array $form): array
@@ -450,12 +438,12 @@ class Addon extends \GFFeedAddOn
 
     private function intro_html(): string
     {
-        $events = '<a href="' . esc_url('https://send2api.com/docs/events') . '" target="_blank" rel="noopener noreferrer">' . esc_html__('Events', 'send2api-for-gravity-forms') . '</a>';
-        $guide = '<a href="' . esc_url('https://send2api.com/docs/guides/gravity-forms') . '" target="_blank" rel="noopener noreferrer">' . esc_html__('Setup guide', 'send2api-for-gravity-forms') . '</a>';
+        $events = '<a href="' . esc_url('https://send2api.com/docs/events') . '" target="_blank" rel="noopener noreferrer">' . esc_html__('Events', 'send2api') . '</a>';
+        $guide = '<a href="' . esc_url('https://send2api.com/docs/guides/gravity-forms') . '" target="_blank" rel="noopener noreferrer">' . esc_html__('Setup guide', 'send2api') . '</a>';
 
         return '<p>' . sprintf(
             /* translators: 1: link to the Send2Api events docs, 2: link to the Gravity Forms guide */
-            esc_html__('Paste a Send2Api webhook URL. When the form is submitted, this feed posts the entry there. Send2Api records it under %1$s and runs the steps you published. The official Webhooks Add-On is not required. %2$s.', 'send2api-for-gravity-forms'),
+            esc_html__('Paste a Send2Api webhook URL. When the form is submitted, this feed posts the entry there. Send2Api records it under %1$s and runs the steps you published. The official Webhooks Add-On is not required. %2$s.', 'send2api'),
             $events,
             $guide
         ) . '</p>';
@@ -486,12 +474,12 @@ class Addon extends \GFFeedAddOn
                 ],
             ],
         ];
-        $help = esc_html__('In Send2Api, open your webhook, set Only accept requests from to Gravity Forms (Send2Api add-on) and click Generate a secret. Paste it here.', 'send2api-for-gravity-forms');
+        $help = esc_html__('In Send2Api, open your webhook, set Only accept requests from to WordPress (Send2Api plugin) and click Generate a secret. Paste it here.', 'send2api');
         $plain = $this->saved_signing_secret_plain();
         if ($plain === null && $this->current_stored('signingSecret') === null) {
             return [[
                 'name' => 'signingSecret',
-                'label' => esc_html__('Secret from Send2Api', 'send2api-for-gravity-forms'),
+                'label' => esc_html__('Secret from Send2Api', 'send2api'),
                 'type' => 'text',
                 'class' => 'large',
                 'description' => $help,
@@ -505,17 +493,17 @@ class Addon extends \GFFeedAddOn
             $fields[] = [
                 'name' => 'signingSecretSaved',
                 'type' => 'html',
-                'html' => '<p>' . esc_html__('Secret from Send2Api', 'send2api-for-gravity-forms') . ' <code>' . esc_html($this->mask_secret($plain)) . '</code></p><p class="description">' . $help . '</p>',
+                'html' => '<p>' . esc_html__('Secret from Send2Api', 'send2api') . ' <code>' . esc_html($this->mask_secret($plain)) . '</code></p><p class="description">' . $help . '</p>',
                 'dependency' => $whenSigned,
             ];
             $fields[] = [
                 'name' => 'replaceSigningSecret',
-                'label' => esc_html__('Replace secret', 'send2api-for-gravity-forms'),
+                'label' => esc_html__('Replace secret', 'send2api'),
                 'type' => 'checkbox',
                 'choices' => [
                     [
                         'name' => 'replaceSigningSecret',
-                        'label' => esc_html__('Paste a new secret', 'send2api-for-gravity-forms'),
+                        'label' => esc_html__('Paste a new secret', 'send2api'),
                     ],
                 ],
                 'dependency' => $whenSigned,
@@ -524,7 +512,7 @@ class Addon extends \GFFeedAddOn
             $fields[] = [
                 'name' => 'signingSecretSaved',
                 'type' => 'html',
-                'html' => '<p class="description">' . esc_html__('The saved secret could not be read. Paste it again.', 'send2api-for-gravity-forms') . '</p>',
+                'html' => '<p class="description">' . esc_html__('The saved secret could not be read. Paste it again.', 'send2api') . '</p>',
                 'dependency' => $whenSigned,
             ];
         }
@@ -538,7 +526,7 @@ class Addon extends \GFFeedAddOn
         }
         $fields[] = [
             'name' => 'signingSecret',
-            'label' => esc_html__('Secret from Send2Api', 'send2api-for-gravity-forms'),
+            'label' => esc_html__('Secret from Send2Api', 'send2api'),
             'type' => 'text',
             'class' => 'large',
             'description' => $help,
@@ -547,19 +535,6 @@ class Addon extends \GFFeedAddOn
         ];
 
         return $fields;
-    }
-
-    private function legacy_secret_notice(): array
-    {
-        if ($this->current_stored('webhookSecret') === null) {
-            return [];
-        }
-
-        return [[
-            'name' => 'legacySecretNotice',
-            'type' => 'html',
-            'html' => '<p class="description">' . esc_html__('This feed still sends the webhook secret saved earlier, until you turn on Sign requests.', 'send2api-for-gravity-forms') . '</p>',
-        ]];
     }
 
     private function saved_signing_secret_plain(): ?string

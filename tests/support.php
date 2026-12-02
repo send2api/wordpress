@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-if (!defined('SEND2API_GF_VERSION')) {
-    define('SEND2API_GF_VERSION', '1.0.0');
+if (!defined('SEND2API_VERSION')) {
+    define('SEND2API_VERSION', '1.0.0');
 }
 
-if (!defined('SEND2API_GF_FILE')) {
-    define('SEND2API_GF_FILE', dirname(__DIR__) . '/send2api-for-gravity-forms.php');
+if (!defined('SEND2API_FILE')) {
+    define('SEND2API_FILE', dirname(__DIR__) . '/send2api.php');
 }
 
-if (!defined('SEND2API_GF_DIR')) {
-    define('SEND2API_GF_DIR', dirname(__DIR__));
+if (!defined('SEND2API_DIR')) {
+    define('SEND2API_DIR', dirname(__DIR__));
 }
 
 if (!function_exists('__')) {
@@ -52,7 +52,7 @@ if (!function_exists('esc_attr')) {
 if (!function_exists('plugin_basename')) {
     function plugin_basename($file)
     {
-        return 'send2api-for-gravity-forms/send2api-for-gravity-forms.php';
+        return 'send2api/send2api.php';
     }
 }
 

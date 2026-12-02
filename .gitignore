@@ -1,5 +1,5 @@
 /dist/
-/vendor/bin/
+/vendor/
 .phpunit.cache/
 .phpunit.result.cache
 .idea/

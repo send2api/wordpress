@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Send2Api\GravityForms\Tests;
+namespace Send2Api\Tests;
 
 use PHPUnit\Framework\TestCase;
-use Send2Api\GravityForms\RequestSignature;
+use Send2Api\RequestSignature;
 
 final class RequestSignatureTest extends TestCase
 {

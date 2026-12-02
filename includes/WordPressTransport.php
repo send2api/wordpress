@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Send2Api\GravityForms;
+namespace Send2Api;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -14,10 +14,10 @@ final class WordPressTransport
      * @param array<string, string> $headers
      * @return array{status: int|null, body: string, headers: array<string, string>, error: string|null}
      */
-    public function post(string $url, string $body, array $headers): array
+    public function post(string $url, string $body, array $headers, int $timeout = 8): array
     {
         $response = wp_safe_remote_post($url, [
-            'timeout' => 8,
+            'timeout' => $timeout,
             'redirection' => 0,
             'headers' => $headers,
             'body' => $body,

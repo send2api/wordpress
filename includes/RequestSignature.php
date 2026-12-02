@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Send2Api\GravityForms;
+namespace Send2Api;
 
 if (!defined('ABSPATH')) {
     exit;
