@@ -4,25 +4,19 @@ declare(strict_types=1);
 
 namespace Send2Api;
 
-/**
- * The body of a request to the webhook. Plain PHP, so the tests run without WordPress.
- */
 final class Body
 {
     /**
-     * JSON when there are no files. With files, multipart/form-data, where a list value repeats its name
-     * and Send2Api reads it back as a list.
-     *
      * @param  array<string, mixed>  $fields
      * @param  array<string, list<array{path: string, type: string}>>  $files
-     * @return array{0: string, 1: string} The body and its content type.
+     * @return array{body: string, contentType: string}
      */
     public static function build(array $fields, array $files, string $boundary): array
     {
         if ($files === []) {
             $json = json_encode((object) $fields, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
 
-            return [(string) $json, 'application/json'];
+            return ['body' => (string) $json, 'contentType' => 'application/json'];
         }
 
         $body = '';
@@ -42,7 +36,7 @@ final class Body
             }
         }
 
-        return [$body."--{$boundary}--\r\n", "multipart/form-data; boundary={$boundary}"];
+        return ['body' => $body."--{$boundary}--\r\n", 'contentType' => "multipart/form-data; boundary={$boundary}"];
     }
 
     private static function quote(string $value): string

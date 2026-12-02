@@ -161,7 +161,7 @@ final class GravityFormsDeliveryTest extends TestCase
         $this->assertSame([], $GLOBALS['s2a_posts']);
         $this->assertSame([42, 7, 3], $GLOBALS['s2a_scheduled'][0][1]);
         $this->assertSame('retrying', $GLOBALS['s2a_meta'][42]['send2api_gf_7']['status']);
-        $this->assertStringContainsString('could not be loaded', $GLOBALS['s2a_notes'][0]);
+        $this->assertStringContainsString('could not load this entry', $GLOBALS['s2a_notes'][0]);
         $this->assertStringContainsString('try again', $GLOBALS['s2a_notes'][0]);
     }
 
@@ -175,7 +175,7 @@ final class GravityFormsDeliveryTest extends TestCase
         $this->assertSame([], $GLOBALS['s2a_posts']);
         $this->assertSame([], $GLOBALS['s2a_scheduled']);
         $this->assertSame('failed', $GLOBALS['s2a_meta'][42]['send2api_gf_7']['status']);
-        $this->assertStringContainsString('could not be loaded', $GLOBALS['s2a_notes'][0]);
+        $this->assertStringContainsString('could not load this entry', $GLOBALS['s2a_notes'][0]);
 
         $GLOBALS['s2a_posts'] = [];
         $GLOBALS['s2a_notes'] = [];
@@ -189,7 +189,7 @@ final class GravityFormsDeliveryTest extends TestCase
         $this->assertSame([], $GLOBALS['s2a_posts']);
         $this->assertSame([], $GLOBALS['s2a_scheduled']);
         $this->assertSame('failed', $GLOBALS['s2a_meta'][42]['send2api_gf_7']['status']);
-        $this->assertStringContainsString('form for this entry could not be loaded', $GLOBALS['s2a_notes'][0]);
+        $this->assertStringContainsString('could not load the form for this entry', $GLOBALS['s2a_notes'][0]);
     }
 
     private function fieldNamed(array $fields, string $name): ?array

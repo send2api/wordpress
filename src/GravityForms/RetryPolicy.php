@@ -6,9 +6,6 @@ namespace Send2Api\GravityForms;
 
 use Send2Api\DeliveryResult;
 
-/**
- * Send2Api retries the steps after it has accepted an entry.
- */
 final class RetryPolicy
 {
     private const HOUR = 3600;

@@ -8,9 +8,6 @@ use Throwable;
 use YahnisElsts\PluginUpdateChecker\v5\PucFactory;
 use YahnisElsts\PluginUpdateChecker\v5p7\Vcs\Api;
 
-/**
- * WordPress offers updates from send2api.zip on the latest GitHub release.
- */
 final class Updater
 {
     public const DEFAULT_REPOSITORY = 'https://github.com/send2api/wordpress/';

@@ -47,7 +47,7 @@ final class Integration
         <fieldset>
             <legend><?php printf(
                 /* translators: %s: link to the setup guide */
-                esc_html__('Each submission is sent to this webhook, with any uploaded files. See the %s.', 'send2api'),
+                esc_html__('The plugin sends each submission and its uploaded files to this webhook. See the %s.', 'send2api'),
                 '<a href="https://send2api.com/docs/guides/contact-form-7" target="_blank" rel="noopener noreferrer">'.esc_html__('setup guide', 'send2api').'</a>'
             ); ?></legend>
             <table class="form-table" role="presentation">
@@ -66,7 +66,7 @@ final class Integration
                     <th scope="row"><label for="send2api-secret"><?php esc_html_e('Secret (optional)', 'send2api'); ?></label></th>
                     <td>
                         <input type="password" id="send2api-secret" name="send2api[secret]" class="large-text code" autocomplete="new-password" value="<?php echo esc_attr($settings['secret']); ?>" />
-                        <p class="description"><?php esc_html_e('Only needed when the webhook in Send2Api only accepts requests from WordPress. Paste the secret Send2Api generated.', 'send2api'); ?></p>
+                        <p class="description"><?php esc_html_e('You only need this when the webhook in Send2Api accepts requests from WordPress only. Paste the secret Send2Api generated.', 'send2api'); ?></p>
                     </td>
                 </tr>
             </table>
@@ -105,7 +105,7 @@ final class Integration
         $fields = array_diff_key($submission->get_posted_data(), $files);
         $fields = (array) apply_filters('send2api_cf7_payload', $fields, $form, $submission);
 
-        [$body, $contentType] = Body::build($fields, $files, 'send2api-'.wp_generate_password(24, false));
+        ['body' => $body, 'contentType' => $contentType] = Body::build($fields, $files, 'send2api-'.wp_generate_password(24, false));
         $headers = ['Content-Type' => $contentType, 'Accept' => 'application/json'];
         $secret = trim($settings['secret']);
         if ($secret !== '') {

@@ -59,7 +59,7 @@ final class Dispatcher
 
         $feed = $addon->stored_feed($feedId);
         if (! is_array($feed) || empty($feed['is_active'])) {
-            $addon->note($entryId, __('Send2Api feed is no longer active, so this entry was not sent again.', 'send2api'));
+            $addon->note($entryId, __('The Send2Api feed is no longer active, so the plugin did not send this entry again.', 'send2api'));
 
             return;
         }
@@ -71,7 +71,7 @@ final class Dispatcher
                 $entryId,
                 $feedId,
                 $attempt,
-                __('This entry could not be loaded, so it was not sent to Send2Api.', 'send2api')
+                __('WordPress could not load this entry, so the plugin did not send it to Send2Api.', 'send2api')
             );
 
             return;
@@ -83,7 +83,7 @@ final class Dispatcher
                 $entryId,
                 $feedId,
                 $attempt,
-                __('The form for this entry could not be loaded, so it was not sent to Send2Api.', 'send2api')
+                __('WordPress could not load the form for this entry, so the plugin did not send it to Send2Api.', 'send2api')
             );
 
             return;
@@ -119,7 +119,7 @@ final class Dispatcher
                 $entryId,
                 $feedId,
                 $attempt,
-                __('The entry could not be encoded as JSON, so it was not sent to Send2Api.', 'send2api'),
+                __('The plugin could not encode the entry as JSON, so it did not send it to Send2Api.', 'send2api'),
                 null
             );
 

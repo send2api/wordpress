@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Build the zip WordPress installs. The root folder inside the zip is the
-# plugin directory. GitHub's automatic source archive is not a substitute.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"

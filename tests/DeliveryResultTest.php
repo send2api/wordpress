@@ -22,6 +22,15 @@ final class DeliveryResultTest extends TestCase
         $this->assertNull(RetryPolicy::nextDelay($result, 1));
     }
 
+    public function test_a_filtered_request_is_accepted_without_an_event_and_not_retried(): void
+    {
+        $result = DeliveryResult::fromHttp(200, '{}', [], null, self::NOW);
+
+        $this->assertTrue($result->accepted);
+        $this->assertNull($result->eventId);
+        $this->assertNull(RetryPolicy::nextDelay($result, 1));
+    }
+
     public function test_validation_errors_are_not_retried(): void
     {
         $body = '{"error":"some fields are invalid","errors":{"email":["must be a valid email address"],"plan":"Pick a plan."}}';

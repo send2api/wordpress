@@ -10,9 +10,6 @@ use Send2Api\ContactForm7\Integration as ContactForm7;
 use Send2Api\GravityForms\Addon;
 use Send2Api\GravityForms\Dispatcher;
 
-/**
- * Each integration loads only when its form plugin is active.
- */
 final class Plugin
 {
     private static ?self $instance = null;

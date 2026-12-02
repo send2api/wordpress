@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Send2Api;
 
-/**
- * Filtered requests use the same 200, so the sender does not retry them.
- */
 final class DeliveryResult
 {
     private const HTTP_NOT_IMPLEMENTED = 501;

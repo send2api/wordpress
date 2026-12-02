@@ -1,9 +1,6 @@
 <?php
 
 /**
- * Send2Api
- *
- * @wordpress-plugin
  * Plugin Name:         Send2Api
  * Plugin URI:          https://send2api.com
  * Description:         Send form entries from Gravity Forms and Contact Form 7 to a Send2Api webhook.

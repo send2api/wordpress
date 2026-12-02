@@ -32,8 +32,6 @@ class Addon extends GFFeedAddOn
         $this->_path = plugin_basename(SEND2API_FILE);
         $this->_full_path = SEND2API_FILE;
         $this->_version = SEND2API_VERSION;
-        $this->_title = __('Send2Api', 'send2api');
-        $this->_short_title = __('Send2Api', 'send2api');
 
         parent::__construct();
     }
@@ -60,14 +58,14 @@ class Addon extends GFFeedAddOn
 
     public function print_menu_icon_css(): void
     {
-        echo '<style id="send2api-gf-menu-icon">.send2api-gf-icon,.send2api-gf-icon path{fill:none!important;stroke:currentColor!important;stroke-width:2px!important;stroke-linejoin:miter!important;stroke-linecap:butt!important}.send2api-gf-icon{width:20px;height:20px;display:block}</style>';
+        echo '<style id="send2api-gf-menu-icon">.send2api-gf-icon{width:20px;height:20px;display:block}.send2api-gf-icon path{fill:currentColor!important;stroke:none!important}</style>';
     }
 
     public function minimum_requirements(): array
     {
         return [
             'php' => [
-                'version' => '8.0',
+                'version' => '8.1',
             ],
             'wordpress' => [
                 'version' => '6.0',
@@ -77,7 +75,7 @@ class Addon extends GFFeedAddOn
 
     public function get_menu_icon(): string
     {
-        return '<svg class="send2api-gf-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px;display:block"><path d="M3.03 3.67 L5.87 11.3 L5.87 12.7 L3.03 20.33 L21.9 12 Z" style="fill:none;stroke:currentColor;stroke-width:2px;stroke-linejoin:miter;stroke-miterlimit:8;stroke-linecap:butt"/><path d="M6.2 12 H19.4" style="fill:none;stroke:currentColor;stroke-width:2px;stroke-linecap:butt"/></svg>';
+        return '<svg class="send2api-gf-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.5 3.5 22 12H8Z"/><path d="M8 12h14L2.5 20.5Z" opacity=".5"/></svg>';
     }
 
     public function feed_settings_fields(): array
@@ -97,7 +95,7 @@ class Addon extends GFFeedAddOn
                         'type' => 'text',
                         'required' => true,
                         'class' => 'medium',
-                        'tooltip' => esc_html__('Shown in the feed list. Send2Api does not see this name.', 'send2api'),
+                        'tooltip' => esc_html__('Only the feed list shows this name. Send2Api does not receive it.', 'send2api'),
                     ],
                     [
                         'name' => 'webhookUrl',

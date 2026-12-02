@@ -11,11 +11,11 @@ final class BodyTest extends TestCase
 {
     public function test_sends_json_without_files(): void
     {
-        [$body, $type] = Body::build(['your-name' => 'Zoë', 'topics' => ['a', 'b']], [], 'b');
+        ['body' => $body, 'contentType' => $type] = Body::build(['your-name' => 'Zoë', 'topics' => ['a', 'b']], [], 'b');
 
         $this->assertSame('application/json', $type);
         $this->assertSame('{"your-name":"Zoë","topics":["a","b"]}', $body);
-        $this->assertSame('{}', Body::build([], [], 'b')[0]);
+        $this->assertSame('{}', Body::build([], [], 'b')['body']);
     }
 
     public function test_sends_multipart_with_files_and_repeats_list_values(): void
@@ -23,7 +23,7 @@ final class BodyTest extends TestCase
         $path = sys_get_temp_dir().'/cv "final".pdf';
         file_put_contents($path, "%PDF\r\nbytes");
 
-        [$body, $type] = Body::build(['topics' => ['a', 'b']], ['your-file' => [['path' => $path, 'type' => 'application/pdf']]], 'XYZ');
+        ['body' => $body, 'contentType' => $type] = Body::build(['topics' => ['a', 'b']], ['your-file' => [['path' => $path, 'type' => 'application/pdf']]], 'XYZ');
         unlink($path);
 
         $this->assertSame('multipart/form-data; boundary=XYZ', $type);
