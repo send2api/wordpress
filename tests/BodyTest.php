@@ -9,7 +9,7 @@ use Send2Api\Body;
 
 final class BodyTest extends TestCase
 {
-    public function testSendsJsonWithoutFiles(): void
+    public function test_sends_json_without_files(): void
     {
         [$body, $type] = Body::build(['your-name' => 'Zoë', 'topics' => ['a', 'b']], [], 'b');
 
@@ -18,9 +18,9 @@ final class BodyTest extends TestCase
         $this->assertSame('{}', Body::build([], [], 'b')[0]);
     }
 
-    public function testSendsMultipartWithFilesAndRepeatsListValues(): void
+    public function test_sends_multipart_with_files_and_repeats_list_values(): void
     {
-        $path = sys_get_temp_dir() . '/cv "final".pdf';
+        $path = sys_get_temp_dir().'/cv "final".pdf';
         file_put_contents($path, "%PDF\r\nbytes");
 
         [$body, $type] = Body::build(['topics' => ['a', 'b']], ['your-file' => [['path' => $path, 'type' => 'application/pdf']]], 'XYZ');
@@ -29,9 +29,9 @@ final class BodyTest extends TestCase
         $this->assertSame('multipart/form-data; boundary=XYZ', $type);
         $this->assertSame(
             "--XYZ\r\nContent-Disposition: form-data; name=\"topics\"\r\n\r\na\r\n"
-            . "--XYZ\r\nContent-Disposition: form-data; name=\"topics\"\r\n\r\nb\r\n"
-            . "--XYZ\r\nContent-Disposition: form-data; name=\"your-file\"; filename=\"cv %22final%22.pdf\"\r\nContent-Type: application/pdf\r\n\r\n%PDF\r\nbytes\r\n"
-            . "--XYZ--\r\n",
+            ."--XYZ\r\nContent-Disposition: form-data; name=\"topics\"\r\n\r\nb\r\n"
+            ."--XYZ\r\nContent-Disposition: form-data; name=\"your-file\"; filename=\"cv %22final%22.pdf\"\r\nContent-Type: application/pdf\r\n\r\n%PDF\r\nbytes\r\n"
+            ."--XYZ--\r\n",
             $body
         );
     }

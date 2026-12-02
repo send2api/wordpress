@@ -10,7 +10,7 @@ use Send2Api\GravityForms\Addon;
 use Send2Api\GravityForms\Dispatcher;
 use Send2Api\RequestSignature;
 
-final class DeliveryGuardsTest extends TestCase
+final class GravityFormsDeliveryTest extends TestCase
 {
     private const SECRET = 'whsec_test123';
 
@@ -33,7 +33,6 @@ final class DeliveryGuardsTest extends TestCase
         $GLOBALS['s2a_settings'] = [];
 
         $instance = new ReflectionProperty(Addon::class, 'instance');
-        $instance->setAccessible(true);
         $instance->setValue(null, null);
     }
 
@@ -136,7 +135,7 @@ final class DeliveryGuardsTest extends TestCase
     public function test_a_rejected_signature_is_explained_without_the_secret(): void
     {
         $addon = $this->saveSignedFeed();
-        $GLOBALS['s2a_http'] = ['code' => 401, 'body' => '{"error":"signature mismatch ' . self::SECRET . '"}', 'headers' => []];
+        $GLOBALS['s2a_http'] = ['code' => 401, 'body' => '{"error":"signature mismatch '.self::SECRET.'"}', 'headers' => []];
 
         $addon->process_feed($GLOBALS['s2a_feeds'][7], $GLOBALS['s2a_entry'], $GLOBALS['s2a_form']);
 
@@ -224,7 +223,7 @@ final class DeliveryGuardsTest extends TestCase
         $addon->save_feed_settings(7, 3, [
             'webhookUrl' => 'https://hooks.send2api.com/h/oxlnCOkqowMonJRtsN7417eE',
             'signRequests' => '1',
-            'signingSecret' => '  ' . self::SECRET . '  ',
+            'signingSecret' => '  '.self::SECRET.'  ',
             'bodyType' => 'named',
             'fieldMap' => [
                 ['key' => 'email', 'value' => '3'],

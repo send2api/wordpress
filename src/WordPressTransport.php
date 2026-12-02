@@ -4,14 +4,10 @@ declare(strict_types=1);
 
 namespace Send2Api;
 
-if (!defined('ABSPATH')) {
-    exit;
-}
-
 final class WordPressTransport
 {
     /**
-     * @param array<string, string> $headers
+     * @param  array<string, string>  $headers
      * @return array{status: int|null, body: string, headers: array<string, string>, error: string|null}
      */
     public function post(string $url, string $body, array $headers, int $timeout = 8): array
@@ -35,7 +31,7 @@ final class WordPressTransport
         $code = wp_remote_retrieve_response_code($response);
         $rawHeaders = wp_remote_retrieve_headers($response);
         $flat = [];
-        if (is_array($rawHeaders) || $rawHeaders instanceof \Traversable) {
+        if (is_iterable($rawHeaders)) {
             foreach ($rawHeaders as $name => $value) {
                 if (is_array($value)) {
                     $value = reset($value);

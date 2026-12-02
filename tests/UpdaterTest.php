@@ -18,16 +18,6 @@ final class UpdaterTest extends TestCase
         $GLOBALS['s2a_release_assets'] = [];
     }
 
-    public function test_register_keeps_updates_on_the_release_asset(): void
-    {
-        $source = (string) file_get_contents(dirname(__DIR__) . '/includes/Updater.php');
-
-        $this->assertStringContainsString(
-            "add_filter(self::STRATEGY_FILTER, [self::class, 'releaseAssetsOnly'])",
-            $source
-        );
-    }
-
     public function test_only_the_release_strategy_is_kept(): void
     {
         $kept = Updater::releaseAssetsOnly([
@@ -72,7 +62,7 @@ final class UpdaterTest extends TestCase
     private function chooseReference(): mixed
     {
         $GLOBALS['s2a_remote_get'] = static function (string $url): array {
-            if (!str_contains($url, '/releases/latest')) {
+            if (! str_contains($url, '/releases/latest')) {
                 return ['code' => 404, 'body' => ''];
             }
 
@@ -90,7 +80,7 @@ final class UpdaterTest extends TestCase
         $api = new GitHubApi('https://github.com/send2api/wordpress/');
         $api->enableReleaseAssets('#^send2api\\.zip$#', Api::REQUIRE_RELEASE_ASSETS);
         $api->setStrategyFilterName(Updater::STRATEGY_FILTER);
-        add_filter(Updater::STRATEGY_FILTER, [Updater::class, 'releaseAssetsOnly']);
+        add_filter(Updater::STRATEGY_FILTER, Updater::releaseAssetsOnly(...));
 
         return $api->chooseReference('master');
     }

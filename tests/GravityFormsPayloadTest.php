@@ -7,7 +7,7 @@ namespace Send2Api\Tests;
 use PHPUnit\Framework\TestCase;
 use Send2Api\GravityForms\Payload;
 
-final class PayloadTest extends TestCase
+final class GravityFormsPayloadTest extends TestCase
 {
     public function test_named_fields_keep_the_names_send2api_documents(): void
     {
@@ -61,7 +61,7 @@ final class PayloadTest extends TestCase
     {
         $json = Payload::encode(Payload::named([
             'tags' => ['a', 'b'],
-            'skip' => new \stdClass(),
+            'skip' => new \stdClass,
         ]));
 
         $this->assertSame('{"tags":["a","b"]}', $json);

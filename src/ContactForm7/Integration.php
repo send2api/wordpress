@@ -10,20 +10,16 @@ use Send2Api\RequestSignature;
 use Send2Api\WebhookUrl;
 use Send2Api\WordPressTransport;
 
-if (!defined('ABSPATH')) {
-    exit;
-}
-
 final class Integration
 {
     private const PROPERTY = 'send2api';
 
     public static function boot(): void
     {
-        add_filter('wpcf7_pre_construct_contact_form_properties', [self::class, 'registerProperty'], 10, 1);
-        add_filter('wpcf7_editor_panels', [self::class, 'addPanel']);
-        add_action('wpcf7_save_contact_form', [self::class, 'save'], 10, 1);
-        add_action('wpcf7_before_send_mail', [self::class, 'send'], 10, 3);
+        add_filter('wpcf7_pre_construct_contact_form_properties', self::registerProperty(...));
+        add_filter('wpcf7_editor_panels', self::addPanel(...));
+        add_action('wpcf7_save_contact_form', self::save(...));
+        add_action('wpcf7_before_send_mail', self::send(...), 10, 3);
     }
 
     public static function registerProperty(array $properties): array
@@ -35,7 +31,7 @@ final class Integration
     {
         $panels['send2api-panel'] = [
             'title' => 'Send2Api',
-            'callback' => [self::class, 'renderPanel'],
+            'callback' => self::renderPanel(...),
         ];
 
         return $panels;
@@ -52,18 +48,18 @@ final class Integration
             <legend><?php printf(
                 /* translators: %s: link to the setup guide */
                 esc_html__('Each submission is sent to this webhook, with any uploaded files. See the %s.', 'send2api'),
-                '<a href="https://send2api.com/docs/guides/contact-form-7" target="_blank" rel="noopener noreferrer">' . esc_html__('setup guide', 'send2api') . '</a>'
+                '<a href="https://send2api.com/docs/guides/contact-form-7" target="_blank" rel="noopener noreferrer">'.esc_html__('setup guide', 'send2api').'</a>'
             ); ?></legend>
             <table class="form-table" role="presentation">
                 <tr>
                     <th scope="row"><label for="send2api-url"><?php esc_html_e('Webhook URL', 'send2api'); ?></label></th>
                     <td>
                         <input type="url" id="send2api-url" name="send2api[url]" class="large-text code" placeholder="https://hooks.send2api.com/h/..." value="<?php echo esc_attr($url); ?>" />
-                        <?php if ($invalid) : ?>
+                        <?php if ($invalid) { ?>
                             <p class="description" style="color:#b32d2e"><?php esc_html_e('This is not a Send2Api webhook URL. Copy it from the top of the webhook editor in Send2Api.', 'send2api'); ?></p>
-                        <?php else : ?>
+                        <?php } else { ?>
                             <p class="description"><?php esc_html_e('Leave empty to stop sending this form.', 'send2api'); ?></p>
-                        <?php endif; ?>
+                        <?php } ?>
                     </td>
                 </tr>
                 <tr>
@@ -80,7 +76,7 @@ final class Integration
 
     public static function save(\WPCF7_ContactForm $form): void
     {
-        if (!isset($_POST['send2api']) || !is_array($_POST['send2api'])) {
+        if (! isset($_POST['send2api']) || ! is_array($_POST['send2api'])) {
             return;
         }
 
@@ -109,7 +105,7 @@ final class Integration
         $fields = array_diff_key($submission->get_posted_data(), $files);
         $fields = (array) apply_filters('send2api_cf7_payload', $fields, $form, $submission);
 
-        [$body, $contentType] = Body::build($fields, $files, 'send2api-' . wp_generate_password(24, false));
+        [$body, $contentType] = Body::build($fields, $files, 'send2api-'.wp_generate_password(24, false));
         $headers = ['Content-Type' => $contentType, 'Accept' => 'application/json'];
         $secret = trim($settings['secret']);
         if ($secret !== '') {
@@ -118,9 +114,9 @@ final class Integration
             $headers['X-Send2Api-Signature'] = RequestSignature::header($secret, $timestamp, $body);
         }
 
-        $response = (new WordPressTransport())->post($url, $body, $headers, 30);
+        $response = (new WordPressTransport)->post($url, $body, $headers, 30);
         $result = DeliveryResult::fromHttp($response['status'], $response['body'], $response['headers'], $response['error'], time());
-        if (!$result->accepted) {
+        if (! $result->accepted) {
             error_log(sprintf('Send2Api: Contact Form 7 form %d was not accepted (HTTP %s): %s', $form->id(), $result->status ?? '-', $result->detail()));
         }
     }

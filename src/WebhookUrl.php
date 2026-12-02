@@ -4,16 +4,12 @@ declare(strict_types=1);
 
 namespace Send2Api;
 
-if (!defined('ABSPATH')) {
-    exit;
-}
-
 final class WebhookUrl
 {
     public const DEFAULT_HOST = 'hooks.send2api.com';
 
     /**
-     * @param array<int, string> $hosts
+     * @param  array<int, string>  $hosts
      */
     public static function isValid(string $url, array $hosts): bool
     {
@@ -26,16 +22,16 @@ final class WebhookUrl
     }
 
     /**
-     * @param array<int, string> $hosts
+     * @param  array<int, string>  $hosts
      */
     public static function canonical(string $url, array $hosts): ?string
     {
         $parts = self::parts($url);
-        if ($parts === null || !in_array($parts['host'], self::normalizeHosts($hosts), true)) {
+        if ($parts === null || ! in_array($parts['host'], self::normalizeHosts($hosts), true)) {
             return null;
         }
 
-        return 'https://' . $parts['host'] . $parts['path'];
+        return 'https://'.$parts['host'].$parts['path'];
     }
 
     /**
@@ -44,10 +40,6 @@ final class WebhookUrl
     public static function allowedHosts(): array
     {
         $hosts = [self::DEFAULT_HOST];
-        if (!function_exists('apply_filters')) {
-            return $hosts;
-        }
-
         $filtered = apply_filters('send2api_webhook_hosts', $hosts);
         $clean = self::normalizeHosts(is_array($filtered) ? $filtered : []);
 
@@ -62,7 +54,7 @@ final class WebhookUrl
         }
 
         $parts = parse_url($url);
-        if (!is_array($parts)) {
+        if (! is_array($parts)) {
             return null;
         }
 
@@ -71,11 +63,11 @@ final class WebhookUrl
             return null;
         }
 
-        if (!empty($parts['user']) || !empty($parts['pass']) || isset($parts['port'])) {
+        if (! empty($parts['user']) || ! empty($parts['pass']) || isset($parts['port'])) {
             return null;
         }
 
-        if (!empty($parts['query']) || !empty($parts['fragment'])) {
+        if (! empty($parts['query']) || ! empty($parts['fragment'])) {
             return null;
         }
 
@@ -95,7 +87,7 @@ final class WebhookUrl
     {
         $clean = [];
         foreach ($hosts as $host) {
-            if (!is_string($host)) {
+            if (! is_string($host)) {
                 continue;
             }
             $host = strtolower(trim($host));

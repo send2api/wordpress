@@ -54,7 +54,7 @@ final class DeliveryResultTest extends TestCase
 
     public function test_retry_after_http_date_is_a_delay(): void
     {
-        $header = gmdate('D, d M Y H:i:s', self::NOW + 600) . ' GMT';
+        $header = gmdate('D, d M Y H:i:s', self::NOW + 600).' GMT';
         $result = DeliveryResult::fromHttp(429, '{"error":"event quota exceeded"}', ['retry-after' => $header], null, self::NOW);
 
         $this->assertNotNull($result->retryAfterSeconds);

@@ -1,0 +1,14 @@
+.git
+.github
+.gitignore
+.gitattributes
+.distignore
+.phpunit.cache
+.idea
+.DS_Store
+bin
+dist
+tests
+vendor
+phpunit.xml.dist
+pint.json

@@ -4,10 +4,6 @@ declare(strict_types=1);
 
 namespace Send2Api\GravityForms;
 
-if (!defined('ABSPATH')) {
-    exit;
-}
-
 final class Payload
 {
     public const MAX_BYTES = 1048576;
@@ -17,7 +13,7 @@ final class Payload
         $payload = [];
         foreach ($fields as $key => $value) {
             $name = trim((string) $key);
-            if (!self::isFieldKey($name) || self::unsupported($value)) {
+            if (! self::isFieldKey($name) || self::unsupported($value)) {
                 continue;
             }
             $payload[$name] = self::normalize($value);
@@ -47,9 +43,7 @@ final class Payload
     public static function encode(array $payload): ?string
     {
         $object = self::toObject($payload);
-        $json = function_exists('wp_json_encode')
-            ? wp_json_encode($object, JSON_INVALID_UTF8_SUBSTITUTE)
-            : json_encode($object, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
+        $json = wp_json_encode($object, JSON_INVALID_UTF8_SUBSTITUTE);
 
         return is_string($json) ? $json : null;
     }
@@ -61,7 +55,7 @@ final class Payload
 
     private static function toObject(array $payload): \stdClass
     {
-        $object = new \stdClass();
+        $object = new \stdClass;
         foreach ($payload as $key => $value) {
             $object->{(string) $key} = self::normalize($value);
         }
@@ -87,7 +81,7 @@ final class Payload
             return self::toObject($value);
         }
 
-        if (is_float($value) && !is_finite($value)) {
+        if (is_float($value) && ! is_finite($value)) {
             return null;
         }
 

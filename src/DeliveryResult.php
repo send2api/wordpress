@@ -4,33 +4,29 @@ declare(strict_types=1);
 
 namespace Send2Api;
 
-if (!defined('ABSPATH')) {
-    exit;
-}
-
 /**
  * Filtered requests use the same 200, so the sender does not retry them.
  */
 final class DeliveryResult
 {
     private const HTTP_NOT_IMPLEMENTED = 501;
-    /**
-     * @param array<string, array<int, string>> $fieldErrors
-     */
-    public function __construct(
-        public bool $accepted,
-        public bool $retryable,
-        public ?string $eventId,
-        public ?int $status,
-        public ?string $error,
-        public array $fieldErrors,
-        public ?int $retryAfterSeconds,
-        public ?string $transportError
-    ) {
-    }
 
     /**
-     * @param array<string, mixed> $headers
+     * @param  array<string, array<int, string>>  $fieldErrors
+     */
+    public function __construct(
+        public readonly bool $accepted,
+        public readonly bool $retryable,
+        public readonly ?string $eventId,
+        public readonly ?int $status,
+        public readonly ?string $error,
+        public readonly array $fieldErrors,
+        public readonly ?int $retryAfterSeconds,
+        public readonly ?string $transportError,
+    ) {}
+
+    /**
+     * @param  array<string, mixed>  $headers
      */
     public static function fromHttp(?int $status, string $body, array $headers, ?string $transportError, int $now): self
     {
@@ -51,23 +47,20 @@ final class DeliveryResult
         } elseif ($status === null || $status < 200 || $status >= 300) {
             $snippet = trim($body);
             if ($snippet !== '') {
-                $error = function_exists('mb_substr') ? mb_substr($snippet, 0, 300) : substr($snippet, 0, 300);
+                $error = mb_substr($snippet, 0, 300);
             }
         }
 
         $transportError = is_string($transportError) && $transportError !== '' ? $transportError : null;
         $accepted = $transportError === null && $status !== null && $status >= 200 && $status < 300;
-        $retryable = !$accepted && (
+        $retryable = ! $accepted && (
             $transportError !== null
             || $status === null
             || $status === 429
             || ($status >= 500 && $status !== self::HTTP_NOT_IMPLEMENTED)
         );
 
-        $retryAfter = null;
-        if ($status === 429) {
-            $retryAfter = self::retryAfter($headers['retry-after'] ?? null, $now);
-        }
+        $retryAfter = $status === 429 ? self::retryAfter($headers['retry-after'] ?? null, $now) : null;
 
         return new self($accepted, $retryable, $accepted ? $eventId : null, $status, $error, $fieldErrors, $retryAfter, $transportError);
     }
@@ -84,9 +77,9 @@ final class DeliveryResult
         if ($this->fieldErrors !== []) {
             $bits = [];
             foreach ($this->fieldErrors as $field => $messages) {
-                $bits[] = $field . ': ' . implode(', ', $messages);
+                $bits[] = $field.': '.implode(', ', $messages);
             }
-            $parts[] = '(' . implode('; ', $bits) . ')';
+            $parts[] = '('.implode('; ', $bits).')';
         }
 
         return implode(' ', $parts);
@@ -94,17 +87,12 @@ final class DeliveryResult
 
     private static function lowerHeaders(array $headers): array
     {
-        $lower = [];
-        foreach ($headers as $name => $value) {
-            $lower[strtolower((string) $name)] = $value;
-        }
-
-        return $lower;
+        return array_change_key_case($headers, CASE_LOWER);
     }
 
     private static function fieldErrors(mixed $errors): array
     {
-        if (!is_array($errors)) {
+        if (! is_array($errors)) {
             return [];
         }
 
@@ -130,7 +118,7 @@ final class DeliveryResult
         if (is_array($value)) {
             $value = reset($value);
         }
-        if (!is_string($value) && !is_int($value)) {
+        if (! is_string($value) && ! is_int($value)) {
             return null;
         }
 

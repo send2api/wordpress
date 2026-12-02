@@ -9,7 +9,7 @@ Free for Send2Api customers. No licence key. Updates come from GitHub.
 ## Requirements
 
 - WordPress 6.0 or newer
-- PHP 8.0 or newer
+- PHP 8.1 or newer
 - Gravity Forms 2.5 or newer, or Contact Form 7
 - A Send2Api account
 
@@ -68,9 +68,12 @@ Another repository URL can be set with `SEND2API_GITHUB_REPOSITORY` in `wp-confi
 
 ## Development
 
+Classes live in `src/` under the `Send2Api` namespace and load through Composer, with the [Jetpack autoloader](https://github.com/Automattic/jetpack-autoloader) so the newest copy of a shared package wins when other plugins bundle it too.
+
 ```bash
 composer install
 composer test
+composer format
 ```
 
 ## License

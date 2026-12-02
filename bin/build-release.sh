@@ -13,22 +13,9 @@ trap 'rm -rf "$stage"' EXIT
 dest="$stage/send2api"
 mkdir -p "$dest"
 
-tar -C "$root" \
-    --exclude .git \
-    --exclude .github \
-    --exclude tests \
-    --exclude bin \
-    --exclude dist \
-    --exclude vendor \
-    --exclude .phpunit.cache \
-    --exclude .phpunit.result.cache \
-    --exclude .idea \
-    --exclude phpunit.xml.dist \
-    --exclude .gitignore \
-    --exclude .gitattributes \
-    -cf - . | tar -C "$dest" -xf -
+tar -C "$root" --exclude-from=.distignore -cf - . | tar -C "$dest" -xf -
 
-composer install --no-dev --no-interaction --prefer-dist --no-progress --working-dir "$dest"
+composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist --no-progress --working-dir "$dest"
 
 mkdir -p "$root/dist"
 (

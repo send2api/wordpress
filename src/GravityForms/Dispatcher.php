@@ -4,21 +4,16 @@ declare(strict_types=1);
 
 namespace Send2Api\GravityForms;
 
+use GFAPI;
 use Send2Api\DeliveryResult;
 use Send2Api\RequestSignature;
 use Send2Api\WordPressTransport;
-
-if (!defined('ABSPATH')) {
-    exit;
-}
 
 final class Dispatcher
 {
     public const RETRY_HOOK = 'send2api_gf_retry';
 
-    public function __construct(private Addon $addon)
-    {
-    }
+    public function __construct(private Addon $addon) {}
 
     public function send(array $feed, array $entry, array $form, int $attempt): void
     {
@@ -35,7 +30,7 @@ final class Dispatcher
             return;
         }
 
-        $lock = 'send2api_gf_lock_' . $entryId . '_' . $feedId;
+        $lock = 'send2api_gf_lock_'.$entryId.'_'.$feedId;
         if (get_transient($lock)) {
             return;
         }
@@ -53,7 +48,7 @@ final class Dispatcher
         $entryId = (int) $entryId;
         $feedId = (int) $feedId;
         $attempt = (int) $attempt;
-        if ($entryId <= 0 || $feedId <= 0 || $attempt < 2 || !class_exists('\GFAPI') || !class_exists('\GFFeedAddOn')) {
+        if ($entryId <= 0 || $feedId <= 0 || $attempt < 2 || ! class_exists(GFAPI::class)) {
             return;
         }
 
@@ -63,15 +58,15 @@ final class Dispatcher
         }
 
         $feed = $addon->stored_feed($feedId);
-        if (!is_array($feed) || empty($feed['is_active'])) {
+        if (! is_array($feed) || empty($feed['is_active'])) {
             $addon->note($entryId, __('Send2Api feed is no longer active, so this entry was not sent again.', 'send2api'));
 
             return;
         }
 
         $dispatcher = new self($addon);
-        $entry = \GFAPI::get_entry($entryId);
-        if (is_wp_error($entry) || !is_array($entry)) {
+        $entry = GFAPI::get_entry($entryId);
+        if (is_wp_error($entry) || ! is_array($entry)) {
             $dispatcher->retryLaterOrFail(
                 $entryId,
                 $feedId,
@@ -82,8 +77,8 @@ final class Dispatcher
             return;
         }
 
-        $form = \GFAPI::get_form(rgar($entry, 'form_id'));
-        if (!is_array($form) || empty($form['id'])) {
+        $form = GFAPI::get_form(rgar($entry, 'form_id'));
+        if (! is_array($form) || empty($form['id'])) {
             $dispatcher->retryLaterOrFail(
                 $entryId,
                 $feedId,
@@ -146,7 +141,7 @@ final class Dispatcher
         $headers = [
             'Content-Type' => 'application/json; charset=utf-8',
             'Accept' => 'application/json',
-            'User-Agent' => 'Send2Api-WordPress/' . SEND2API_VERSION . ' (+https://send2api.com)',
+            'User-Agent' => 'Send2Api-WordPress/'.SEND2API_VERSION.' (+https://send2api.com)',
         ];
         if ($this->addon->requests_are_signed($feed)) {
             $secret = $this->addon->signing_secret($feed);
@@ -179,7 +174,7 @@ final class Dispatcher
             $headers['X-Send2Api-Signature'] = RequestSignature::header($secret, $timestamp, $json);
         }
 
-        $response = (new WordPressTransport())->post($url, $json, $headers);
+        $response = (new WordPressTransport)->post($url, $json, $headers);
         $result = DeliveryResult::fromHttp(
             $response['status'],
             $response['body'],
@@ -231,8 +226,8 @@ final class Dispatcher
 
         $nextAttempt = $attempt + 1;
         $scheduled = $this->schedule($entryId, $feedId, $nextAttempt, $delay);
-        if (!$scheduled) {
-            $message = trim($message . ' ' . __('WordPress could not schedule a retry.', 'send2api'));
+        if (! $scheduled) {
+            $message = trim($message.' '.__('WordPress could not schedule a retry.', 'send2api'));
             $this->finishFailure($entryId, $feedId, $attempt, $message, $result->detail());
 
             return;
@@ -253,13 +248,11 @@ final class Dispatcher
         $waiting = new DeliveryResult(false, true, null, null, null, [], null, $message);
         $delay = RetryPolicy::nextDelay($waiting, $attempt);
         if ($delay !== null && $this->schedule($entryId, $feedId, $attempt + 1, $delay)) {
-            if (function_exists('human_time_diff')) {
-                $message .= ' ' . sprintf(
-                    /* translators: %s: approximate delay, such as "1 minute" */
-                    __('WordPress will try again in %s.', 'send2api'),
-                    human_time_diff(time(), time() + $delay)
-                );
-            }
+            $message .= ' '.sprintf(
+                /* translators: %s: approximate delay, such as "1 minute" */
+                __('WordPress will try again in %s.', 'send2api'),
+                human_time_diff(time(), time() + $delay)
+            );
             $this->addon->remember($entryId, $feedId, [
                 'status' => 'retrying',
                 'event_id' => '',
@@ -273,7 +266,7 @@ final class Dispatcher
         }
 
         if ($delay !== null) {
-            $message = trim($message . ' ' . __('WordPress could not schedule a retry.', 'send2api'));
+            $message = trim($message.' '.__('WordPress could not schedule a retry.', 'send2api'));
         }
 
         $this->finishFailure($entryId, $feedId, $attempt, $message, $message);
@@ -325,8 +318,8 @@ final class Dispatcher
                 );
         }
 
-        if ($retryIn !== null && function_exists('human_time_diff')) {
-            $message .= ' ' . sprintf(
+        if ($retryIn !== null) {
+            $message .= ' '.sprintf(
                 /* translators: %s: approximate delay, such as "1 minute" */
                 __('WordPress will try again in %s.', 'send2api'),
                 human_time_diff(time(), time() + $retryIn)
@@ -342,20 +335,16 @@ final class Dispatcher
         wp_clear_scheduled_hook(self::RETRY_HOOK, $args);
         $scheduled = wp_schedule_single_event(time() + $delay, self::RETRY_HOOK, $args);
 
-        return $scheduled !== false && !is_wp_error($scheduled);
+        return $scheduled !== false && ! is_wp_error($scheduled);
     }
 
     private function debug(string $message): void
     {
-        if (method_exists($this->addon, 'log_debug')) {
-            $this->addon->log_debug($message);
-        }
+        $this->addon->log_debug($message);
     }
 
     private function error(string $message): void
     {
-        if (method_exists($this->addon, 'log_error')) {
-            $this->addon->log_error($message);
-        }
+        $this->addon->log_error($message);
     }
 }

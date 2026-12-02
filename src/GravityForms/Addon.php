@@ -4,13 +4,12 @@ declare(strict_types=1);
 
 namespace Send2Api\GravityForms;
 
+use GFAPI;
+use GFCommon;
+use GFFeedAddOn;
 use Send2Api\WebhookUrl;
 
-if (!defined('ABSPATH')) {
-    exit;
-}
-
-class Addon extends \GFFeedAddOn
+class Addon extends GFFeedAddOn
 {
     protected $_version = SEND2API_VERSION;
 
@@ -42,7 +41,7 @@ class Addon extends \GFFeedAddOn
     public static function get_instance(): Addon
     {
         if (self::$instance === null) {
-            self::$instance = new self();
+            self::$instance = new self;
         }
 
         return self::$instance;
@@ -179,7 +178,7 @@ class Addon extends \GFFeedAddOn
 
     public function validate_webhook_url(object $field, mixed $value): void
     {
-        if (!is_string($value) || trim($value) === '') {
+        if (! is_string($value) || trim($value) === '') {
             return;
         }
 
@@ -192,14 +191,14 @@ class Addon extends \GFFeedAddOn
 
     public function validate_signing_secret(object $field, mixed $value): void
     {
-        if (!$this->setting_enabled('signRequests')) {
+        if (! $this->setting_enabled('signRequests')) {
             return;
         }
 
         $posted = is_string($value) ? trim($value) : '';
         $replacing = $this->setting_enabled('replaceSigningSecret');
         $stored = $this->current_stored('signingSecret');
-        if ($posted === '' && $stored !== null && !$replacing) {
+        if ($posted === '' && $stored !== null && ! $replacing) {
             return;
         }
 
@@ -220,7 +219,7 @@ class Addon extends \GFFeedAddOn
         $rows = is_array($value) ? $value : [];
         $seen = [];
         foreach ($rows as $row) {
-            if (!is_array($row)) {
+            if (! is_array($row)) {
                 continue;
             }
 
@@ -236,7 +235,7 @@ class Addon extends \GFFeedAddOn
                 continue;
             }
 
-            if (!Payload::isFieldKey($key)) {
+            if (! Payload::isFieldKey($key)) {
                 $label = str_replace('%', '%%', $key === ''
                     ? __('(empty)', 'send2api')
                     : $key);
@@ -310,7 +309,7 @@ class Addon extends \GFFeedAddOn
     public function get_feed($id)
     {
         $feed = parent::get_feed($id);
-        if (!is_array($feed)) {
+        if (! is_array($feed)) {
             return $feed;
         }
 
@@ -338,9 +337,7 @@ class Addon extends \GFFeedAddOn
 
     public function requests_are_signed(array $feed): bool
     {
-        $value = rgars($feed, 'meta/signRequests');
-
-        return $value === '1' || $value === 1 || $value === true || $value === 'true';
+        return self::truthy(rgars($feed, 'meta/signRequests'));
     }
 
     public function signing_secret(array $feed): ?string
@@ -351,13 +348,13 @@ class Addon extends \GFFeedAddOn
     public function mapped_fields(array $feed, array $entry, array $form): array
     {
         $rows = rgars($feed, 'meta/fieldMap');
-        if (!is_array($rows)) {
+        if (! is_array($rows)) {
             return [];
         }
 
         $fields = [];
         foreach ($rows as $row) {
-            if (!is_array($row)) {
+            if (! is_array($row)) {
                 continue;
             }
 
@@ -373,14 +370,14 @@ class Addon extends \GFFeedAddOn
             $selector = isset($row['value']) ? (string) $row['value'] : '';
             if ($selector === 'gf_custom') {
                 $custom = isset($row['custom_value']) ? (string) $row['custom_value'] : '';
-                $fields[$key] = class_exists('GFCommon')
-                    ? \GFCommon::replace_variables($custom, $form, $entry, false, false, false, 'text')
-                    : $custom;
+                $fields[$key] = GFCommon::replace_variables($custom, $form, $entry, false, false, false, 'text');
+
                 continue;
             }
 
             if ($selector === '') {
                 $fields[$key] = '';
+
                 continue;
             }
 
@@ -392,10 +389,6 @@ class Addon extends \GFFeedAddOn
 
     public function filter_payload(array $payload, array $feed, array $entry, array $form): array
     {
-        if (!function_exists('apply_filters')) {
-            return $payload;
-        }
-
         $filtered = apply_filters('send2api_gf_payload', $payload, $feed, $entry, $form);
 
         return is_array($filtered) ? $filtered : $payload;
@@ -403,19 +396,11 @@ class Addon extends \GFFeedAddOn
 
     public function note(int $entryId, string $message): void
     {
-        if (!class_exists('GFAPI')) {
-            return;
-        }
-
-        \GFAPI::add_note($entryId, 0, 'Send2Api', $message, 'send2api');
+        GFAPI::add_note($entryId, 0, 'Send2Api', $message, 'send2api');
     }
 
     public function recall(int $entryId, int $feedId): array
     {
-        if (!function_exists('gform_get_meta')) {
-            return [];
-        }
-
         $meta = gform_get_meta($entryId, $this->meta_key($feedId));
 
         return is_array($meta) ? $meta : [];
@@ -423,44 +408,36 @@ class Addon extends \GFFeedAddOn
 
     public function remember(int $entryId, int $feedId, array $meta): void
     {
-        if (!function_exists('gform_update_meta')) {
-            return;
-        }
-
         $meta['updated_at'] = gmdate('c');
         gform_update_meta($entryId, $this->meta_key($feedId), $meta);
     }
 
     private function meta_key(int $feedId): string
     {
-        return 'send2api_gf_' . $feedId;
+        return 'send2api_gf_'.$feedId;
     }
 
     private function intro_html(): string
     {
-        $events = '<a href="' . esc_url('https://send2api.com/docs/events') . '" target="_blank" rel="noopener noreferrer">' . esc_html__('Events', 'send2api') . '</a>';
-        $guide = '<a href="' . esc_url('https://send2api.com/docs/guides/gravity-forms') . '" target="_blank" rel="noopener noreferrer">' . esc_html__('Setup guide', 'send2api') . '</a>';
+        $events = '<a href="'.esc_url('https://send2api.com/docs/events').'" target="_blank" rel="noopener noreferrer">'.esc_html__('Events', 'send2api').'</a>';
+        $guide = '<a href="'.esc_url('https://send2api.com/docs/guides/gravity-forms').'" target="_blank" rel="noopener noreferrer">'.esc_html__('Setup guide', 'send2api').'</a>';
 
-        return '<p>' . sprintf(
+        return '<p>'.sprintf(
             /* translators: 1: link to the Send2Api events docs, 2: link to the Gravity Forms guide */
             esc_html__('Paste a Send2Api webhook URL. When the form is submitted, this feed posts the entry there. Send2Api records it under %1$s and runs the steps you published. The official Webhooks Add-On is not required. %2$s.', 'send2api'),
             $events,
             $guide
-        ) . '</p>';
+        ).'</p>';
     }
 
     private function encrypt_secret(string $secret): ?string
     {
-        if (!class_exists('GFCommon') || !method_exists('GFCommon', 'openssl_encrypt')) {
+        $encrypted = GFCommon::openssl_encrypt($secret);
+        if (! is_string($encrypted) || $encrypted === '' || $encrypted === $secret) {
             return null;
         }
 
-        $encrypted = \GFCommon::openssl_encrypt($secret);
-        if (!is_string($encrypted) || $encrypted === '' || $encrypted === $secret) {
-            return null;
-        }
-
-        return 's2a1:' . $encrypted;
+        return 's2a1:'.$encrypted;
     }
 
     private function signing_secret_fields(): array
@@ -493,7 +470,7 @@ class Addon extends \GFFeedAddOn
             $fields[] = [
                 'name' => 'signingSecretSaved',
                 'type' => 'html',
-                'html' => '<p>' . esc_html__('Secret from Send2Api', 'send2api') . ' <code>' . esc_html($this->mask_secret($plain)) . '</code></p><p class="description">' . $help . '</p>',
+                'html' => '<p>'.esc_html__('Secret from Send2Api', 'send2api').' <code>'.esc_html($this->mask_secret($plain)).'</code></p><p class="description">'.$help.'</p>',
                 'dependency' => $whenSigned,
             ];
             $fields[] = [
@@ -512,7 +489,7 @@ class Addon extends \GFFeedAddOn
             $fields[] = [
                 'name' => 'signingSecretSaved',
                 'type' => 'html',
-                'html' => '<p class="description">' . esc_html__('The saved secret could not be read. Paste it again.', 'send2api') . '</p>',
+                'html' => '<p class="description">'.esc_html__('The saved secret could not be read. Paste it again.', 'send2api').'</p>',
                 'dependency' => $whenSigned,
             ];
         }
@@ -551,7 +528,7 @@ class Addon extends \GFFeedAddOn
     {
         $secret = trim($secret);
         if (str_starts_with($secret, 'whsec_')) {
-            return 'whsec_' . str_repeat('•', 8);
+            return 'whsec_'.str_repeat('•', 8);
         }
 
         return str_repeat('•', 12);
@@ -559,12 +536,8 @@ class Addon extends \GFFeedAddOn
 
     private function current_stored(string $key): ?string
     {
-        if (!method_exists($this, 'get_current_feed')) {
-            return null;
-        }
-
         $feed = $this->get_current_feed();
-        if (!is_array($feed) || !isset($feed['meta']) || !is_array($feed['meta'])) {
+        if (! is_array($feed) || ! isset($feed['meta']) || ! is_array($feed['meta'])) {
             return null;
         }
 
@@ -575,19 +548,13 @@ class Addon extends \GFFeedAddOn
 
     private function setting_enabled(string $name): bool
     {
-        if (!method_exists($this, 'get_setting')) {
-            return false;
-        }
-
-        $value = $this->get_setting($name);
-
-        return $value === '1' || $value === 1 || $value === true || $value === 'true';
+        return self::truthy($this->get_setting($name));
     }
 
     private function readable_secret(array $feed, string $key): ?string
     {
-        $stored = rgars($feed, 'meta/' . $key);
-        if (!is_string($stored) || $stored === '') {
+        $stored = rgars($feed, 'meta/'.$key);
+        if (! is_string($stored) || $stored === '') {
             return '';
         }
 
@@ -599,7 +566,7 @@ class Addon extends \GFFeedAddOn
     private function stored_setting($feedId, string $key): ?string
     {
         $feed = parent::get_feed($feedId);
-        if (!is_array($feed) || empty($feed['meta'][$key]) || !is_string($feed['meta'][$key])) {
+        if (! is_array($feed) || empty($feed['meta'][$key]) || ! is_string($feed['meta'][$key])) {
             return null;
         }
 
@@ -608,20 +575,25 @@ class Addon extends \GFFeedAddOn
 
     private function decrypt_secret(string $stored): ?string
     {
-        if (!str_starts_with($stored, 's2a1:')) {
+        if (! str_starts_with($stored, 's2a1:')) {
             return $stored;
         }
 
         $payload = substr($stored, 5);
-        if ($payload === '' || !class_exists('GFCommon') || !method_exists('GFCommon', 'openssl_decrypt')) {
+        if ($payload === '') {
             return null;
         }
 
-        $plain = \GFCommon::openssl_decrypt($payload);
-        if (!is_string($plain) || $plain === '') {
+        $plain = GFCommon::openssl_decrypt($payload);
+        if (! is_string($plain) || $plain === '') {
             return null;
         }
 
         return $plain;
+    }
+
+    private static function truthy(mixed $value): bool
+    {
+        return in_array($value, ['1', 1, true, 'true'], true);
     }
 }
